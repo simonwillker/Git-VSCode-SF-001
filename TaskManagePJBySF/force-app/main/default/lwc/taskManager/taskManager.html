@@ -1,0 +1,107 @@
+<template>
+    <lightning-card title="Task Manager" icon-name="standard:task">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <div class="slds-grid slds-gutters_x-small slds-m-bottom_medium">
+                <div class="slds-col slds-grow">
+                    <lightning-input
+                        type="text"
+                        label="New task"
+                        variant="label-hidden"
+                        placeholder="Enter a new task"
+                        value={newTaskName}
+                        onchange={handleNameChange}
+                        onkeyup={handleNameChange}
+                    ></lightning-input>
+                </div>
+                <div class="slds-col slds-no-flex">
+                    <lightning-button
+                        variant="brand"
+                        label="Add Task"
+                        onclick={handleAddTask}
+                        disabled={isAddDisabled}
+                    ></lightning-button>
+                </div>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={hasTasks}>
+                <ul class="slds-has-dividers_around-space">
+                    <template for:each={tasks} for:item="task">
+                        <li key={task.Id} class={task.rowClass}>
+                            <div class="slds-grid slds-grid_vertical-align-center slds-gutters_x-small slds-p-around_x-small">
+                                <div class="slds-col slds-no-flex">
+                                    <lightning-input
+                                        type="checkbox"
+                                        variant="label-hidden"
+                                        label="Complete"
+                                        checked={task.Is_Completed__c}
+                                        data-id={task.Id}
+                                        onchange={handleToggleComplete}
+                                    ></lightning-input>
+                                </div>
+                                <template if:true={task.isEditing}>
+                                    <div class="slds-col slds-grow">
+                                        <lightning-input
+                                            type="text"
+                                            label="Task name"
+                                            variant="label-hidden"
+                                            value={task.editingName}
+                                            onchange={handleEditingNameChange}
+                                        ></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-no-flex">
+                                        <lightning-button-icon
+                                            icon-name="utility:check"
+                                            alternative-text="Save"
+                                            title="Save"
+                                            data-id={task.Id}
+                                            disabled={isSaveDisabled}
+                                            onclick={handleSaveEdit}
+                                        ></lightning-button-icon>
+                                    </div>
+                                    <div class="slds-col slds-no-flex">
+                                        <lightning-button-icon
+                                            icon-name="utility:close"
+                                            alternative-text="Cancel"
+                                            title="Cancel"
+                                            onclick={handleCancelEdit}
+                                        ></lightning-button-icon>
+                                    </div>
+                                </template>
+                                <template if:false={task.isEditing}>
+                                    <div class="slds-col slds-grow slds-truncate">
+                                        {task.Name}
+                                    </div>
+                                    <div class="slds-col slds-no-flex">
+                                        <lightning-button-icon
+                                            icon-name="utility:edit"
+                                            alternative-text="Edit"
+                                            title="Edit"
+                                            data-id={task.Id}
+                                            onclick={handleEditClick}
+                                        ></lightning-button-icon>
+                                    </div>
+                                    <div class="slds-col slds-no-flex">
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Delete"
+                                            title="Delete"
+                                            data-id={task.Id}
+                                            onclick={handleDeleteTask}
+                                        ></lightning-button-icon>
+                                    </div>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template if:false={hasTasks}>
+                <p class="slds-text-color_weak">No tasks yet. Add one above.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
